@@ -1,0 +1,105 @@
+{
+  "timestamp": "2025-12-27T15:17:40.230054",
+  "messages": [
+    {
+      "role": "user",
+      "content": "bonjour"
+    },
+    {
+      "role": "assistant",
+      "content": "👋 **Bonjour !**\n\nJe suis votre assistant RH de **NovaTech**.\n\nPosez-moi vos questions sur :\n• 👥 L'équipe dirigeante\n• ⏰ Les horaires de travail  \n• 🏠 Le télétravail\n• 🌴 Les congés\n• 📋 Les procédures RH\n\nJe suis là pour vous aider ! 😊",
+      "time_taken": 0
+    },
+    {
+      "role": "user",
+      "content": "qui est directeur generale du NovaTech"
+    },
+    {
+      "role": "assistant",
+      "content": "Sophie Martin",
+      "time_taken": 2.48
+    },
+    {
+      "role": "user",
+      "content": "Combien de jours de congé sont accordés pour un mariage ?"
+    },
+    {
+      "role": "assistant",
+      "content": "4 jours ouvrés.",
+      "time_taken": 2.04
+    },
+    {
+      "role": "user",
+      "content": "Combien de jours sont accordés en cas de décès d’un proche ?"
+    },
+    {
+      "role": "assistant",
+      "content": "En cas de décès d'un proche, les jours accordés sont les suivants :\n*   Décès conjoint/enfant : 5 jours ouvrés.\n*   Décès parent/frère/sœur : 3 jours ouvrés.",
+      "time_taken": 1.99
+    },
+    {
+      "role": "user",
+      "content": "Le salaire est-il maintenu pendant le congé maternité ?"
+    },
+    {
+      "role": "assistant",
+      "content": "Oui, le salaire est maintenu à 100% (complément employeur + Sécu), sous condition d'ancienneté de 10 mois.",
+      "time_taken": 1.49
+    },
+    {
+      "role": "user",
+      "content": "À partir de combien de jours un certificat médical est-il obligatoire ?"
+    },
+    {
+      "role": "assistant",
+      "content": "Un certificat médical détaillé est obligatoire après un arrêt de plus de 3 jours.",
+      "time_taken": 1.19
+    },
+    {
+      "role": "user",
+      "content": "Que dois-je faire en cas d’absence pour maladie ?"
+    },
+    {
+      "role": "assistant",
+      "content": "En cas d'absence pour maladie, vous devez suivre la procédure stricte suivante :\n*   Jour même avant 10h00 : Prévenir votre manager direct par téléphone/SMS.\n*   Sous 48h : Envoyer votre arrêt de travail à rh@novatech.fr (copie à la Sécu).\n*   > 3 jours : Certificat médical détaillé obligatoire.",
+      "time_taken": 1.97
+    },
+    {
+      "role": "user",
+      "content": "Quand le salaire est-il versé ?"
+    },
+    {
+      "role": "assistant",
+      "content": "Le salaire est versé le dernier jour ouvrable du mois.",
+      "time_taken": 1.35
+    },
+    {
+      "role": "user",
+      "content": "Quels avantages propose le CSE ?"
+    },
+    {
+      "role": "assistant",
+      "content": "Le CSE propose les avantages suivants : Billetterie culture/sport, chèques vacances, participation aux activités, subvention pour arbre de Noël des enfants.",
+      "time_taken": 2.09
+    },
+    {
+      "role": "user",
+      "content": "quelles sont les valeurs et les missions du NovaTech?"
+    },
+    {
+      "role": "assistant",
+      "content": "Les missions de NovaTech sont :\n*   Accompagner les entreprises dans leur transformation digitale avec innovation et excellence.\n\nLes valeurs de NovaTech sont :\n*   Innovation constante et créativité\n*   Respect, intégrité et diversité\n*   Travail d’équipe et collaboration\n*   Excellence client et résultats\n*   Équilibre vie professionnelle/personnelle et bien-être",
+      "time_taken": 1.85
+    },
+    {
+      "role": "user",
+      "content": "Horaires de travail"
+    },
+    {
+      "role": "assistant",
+      "content": "Horaires standards\nLundi à jeudi : 9h00 – 18h00 (7 heures de travail effectif, pause déjeuner obligatoire de 12h à 14h)\nVendredi : 9h00 – 17h00 (journée raccourcie pour favoriser l’équilibre vie pro/perso)\nWeek-end : fermeture (sauf urgence avec accord préalable)\n\nFlexibilité horaire\nArrivée possible entre 8h00 et 10h00\nCondition : respecter les heures quotidiennes et être présent aux créneaux de réunion (10h-12h et 14h-16h)",
+      "time_taken": 2.12
+    }
+  ],
+  "metadata": {}
+}

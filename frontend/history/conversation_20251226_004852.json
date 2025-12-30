@@ -1,0 +1,60 @@
+{
+  "timestamp": "2025-12-26T00:48:52.607934",
+  "messages": [
+    {
+      "role": "user",
+      "content": "bonjour"
+    },
+    {
+      "role": "assistant",
+      "content": "👋 **Bonjour !**\n\nJe suis votre assistant RH de **NovaTech**.\n\nPosez-moi vos questions sur :\n• 👥 L'équipe dirigeante\n• ⏰ Les horaires de travail  \n• 🏠 Le télétravail\n• 🌴 Les congés\n• 📋 Les procédures RH\n\nJe suis là pour vous aider ! 😊",
+      "time_taken": 0
+    },
+    {
+      "role": "user",
+      "content": "qui est le directeur general de NovaTech?"
+    },
+    {
+      "role": "assistant",
+      "content": "Sophie Martin est le Directeur Général de NovaTech.",
+      "time_taken": 1.22
+    },
+    {
+      "role": "user",
+      "content": "quelles sont les valeurs et les missions de NovaTech?"
+    },
+    {
+      "role": "assistant",
+      "content": "Les missions de NovaTech sont d’accompagner les entreprises dans leur transformation digitale avec innovation et excellence.\n\nLes valeurs de NovaTech sont :\n*   Innovation constante et créativité\n*   Respect, intégrité et diversité\n*   Travail d’équipe et collaboration\n*   Excellence client et résultats\n*   Équilibre vie professionnelle/personnelle et bien-être",
+      "time_taken": 1.52
+    },
+    {
+      "role": "user",
+      "content": "quels sont les horaires de travail chez NovaTech?"
+    },
+    {
+      "role": "assistant",
+      "content": "Les horaires de travail chez NovaTech sont les suivants :\n\n*   **Horaires standards**\n    *   Lundi à jeudi : 9h00 – 18h00 (7 heures de travail effectif, pause déjeuner obligatoire de 12h à 14h)\n    *   Vendredi : 9h00 – 17h00 (journée raccourcie pour favoriser l’équilibre vie pro/perso)\n    *   Week-end : fermeture (sauf urgence avec accord préalable)\n*   **Flexibilité horaire**\n    *   Arrivée possible entre 8h00 et 10h00\n    *   Condition : respecter les heures quotidiennes et être présent aux créneaux de réunion (10h-12h et 14h-16h)",
+      "time_taken": 2.83
+    },
+    {
+      "role": "user",
+      "content": "quelle est la politique de télétravail chez NovaTech?"
+    },
+    {
+      "role": "assistant",
+      "content": "La politique de télétravail chez NovaTech est la suivante :\nJusqu’à 3 jours par semaine, après validation de votre manager\nPrésence minimale au bureau : 2 jours par semaine",
+      "time_taken": 1.62
+    },
+    {
+      "role": "user",
+      "content": "comment faire une demande de congé"
+    },
+    {
+      "role": "assistant",
+      "content": "Pour faire une demande de congé :\nConnectez-vous au portail RH > Menu \"Demandes\" > \"Congés\".\nSélectionnez vos dates et le type de congé.\nSoumettez votre demande – validation sous 3 jours ouvrés maximum.",
+      "time_taken": 1.76
+    }
+  ],
+  "metadata": {}
+}

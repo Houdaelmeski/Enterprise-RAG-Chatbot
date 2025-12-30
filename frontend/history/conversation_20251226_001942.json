@@ -1,0 +1,60 @@
+{
+  "timestamp": "2025-12-26T00:19:42.160132",
+  "messages": [
+    {
+      "role": "user",
+      "content": "bonjour"
+    },
+    {
+      "role": "assistant",
+      "content": "👋 **Bonjour !**\n\nJe suis votre assistant RH de **NovaTech**.\n\nPosez-moi vos questions sur :\n• 👥 L'équipe dirigeante\n• ⏰ Les horaires de travail  \n• 🏠 Le télétravail\n• 🌴 Les congés\n• 📋 Les procédures RH\n\nJe suis là pour vous aider ! 😊",
+      "time_taken": 0
+    },
+    {
+      "role": "user",
+      "content": "qui est le directeur general de NovaTech"
+    },
+    {
+      "role": "assistant",
+      "content": "Sophie Martin est le Directeur Général de NovaTech.",
+      "time_taken": 46.12
+    },
+    {
+      "role": "user",
+      "content": "quelles sont les valeurs et les missions de NovaTech"
+    },
+    {
+      "role": "assistant",
+      "content": "Les valeurs de NovaTech sont : innovation constante et créativité, respect, intégrité et diversité, travail d’équipe et collaboration, excellence client et résultats, équilibre vie professionnelle/personnelle et bien-être. La mission de NovaTech est d'accompagner les entreprises dans leur transformation digitale avec innovation et excellence.",
+      "time_taken": 71.32
+    },
+    {
+      "role": "user",
+      "content": "quels sont les horaires de travail chez NovaTech?"
+    },
+    {
+      "role": "assistant",
+      "content": "Les horaires de travail chez NovaTech sont les suivants :\nLundi à jeudi : 9h00 – 18h00 (7 heures de travail effectif, pause déjeuner obligatoire de 12h à 14h)\nVendredi : 9h00 – 17h00 (journée raccourcie pour favoriser l’équilibre vie pro/perso)\nWeek-end : fermeture (sauf urgence avec accord préalable)",
+      "time_taken": 100.44
+    },
+    {
+      "role": "user",
+      "content": "quelle est la politique de télétravail chez NovaTech"
+    },
+    {
+      "role": "assistant",
+      "content": "La politique de télétravail chez NovaTech est la suivante :\n\nJusqu’à 3 jours par semaine, après validation de votre manager.\nPrésence minimale au bureau : 2 jours par semaine.\nL'équipement fourni comprend un ordinateur portable professionnel, une allocation de 300€ pour l'aménagement du bureau à domicile et une chaise ergonomique pour le télétravail régulier. Un second écran peut être demandé.",
+      "time_taken": 104.0
+    },
+    {
+      "role": "user",
+      "content": "comment faire une demande de congés?"
+    },
+    {
+      "role": "assistant",
+      "content": "Pour faire une demande de congés, il faut suivre les étapes ci-dessous :\n\n1. Accéder au portail RH via le lien suivant : <https://rh.novatech.fr>\n2. Se connecter avec votre identifiant (email professionnel) et mot de passe\n3. Dans le menu, sélectionner \"Demandes\" puis \"Congés\"\n4. Sélectionner les dates souhaitées et le type de congé\n5. Soumettre la demande\n6. La validation peut prendre jusqu'à 3 jours ouvrés maximum",
+      "time_taken": 107.0
+    }
+  ],
+  "metadata": {}
+}

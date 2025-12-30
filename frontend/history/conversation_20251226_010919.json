@@ -1,0 +1,33 @@
+{
+  "timestamp": "2025-12-26T01:09:19.050174",
+  "messages": [
+    {
+      "role": "user",
+      "content": "peux- tu me parler du NovaTech"
+    },
+    {
+      "role": "assistant",
+      "content": "NovaTech France SAS est une entreprise de conseil en technologies et marketing digital fondée en 2015. Elle compte 200 employés répartis sur quatre sites : Lyon (siège), Paris, Marseille et Bordeaux.\n\nSa mission est d’accompagner les entreprises dans leur transformation digitale avec innovation et excellence.\n\nLes valeurs de NovaTech sont :\n*   Innovation constante et créativité\n*   Respect, intégrité et diversité\n*   Travail d’équipe et collaboration\n*   Excellence client et",
+      "time_taken": 2.79
+    },
+    {
+      "role": "user",
+      "content": "Équipement fourni"
+    },
+    {
+      "role": "assistant",
+      "content": "L'équipement fourni est le suivant :\n\nPour le télétravail :\n*   Ordinateur portable professionnel\n*   Allocation de 300€ pour aménagement du bureau à domicile\n*   Chaise ergonomique pour télétravail régulier\n*   Second écran sur demande\n\nPour chaque employé :\n*   Ordinateur portable adapté à votre poste\n*   Écran supplémentaire 27 pouces\n*   Clavier et souris ergonomiques\n*   Casque audio avec micro\n*   Chaise ergonomique de qualité",
+      "time_taken": 2.23
+    },
+    {
+      "role": "user",
+      "content": "Référents sécurité par site"
+    },
+    {
+      "role": "assistant",
+      "content": "Référents sécurité par site :\nLyon : Marc Duval\nParis : Sophie Bernard\nMarseille : Antoine Roux\nBordeaux : Claire Dupont",
+      "time_taken": 1.37
+    }
+  ],
+  "metadata": {}
+}

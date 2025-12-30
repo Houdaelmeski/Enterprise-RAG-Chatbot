@@ -1,0 +1,509 @@
+"""
+Système RAG complet - Version optimisée pour Gemini 2.5 Flash
+Combine la robustesse de votre amie + votre simplicité
+"""
+
+from typing import List, Dict, Any, Optional
+import time
+import logging
+import warnings
+import os
+
+warnings.filterwarnings('ignore')
+
+# Configuration du logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+
+class RAGSystem:
+    """
+    Système RAG complet avec Gemini 2.5 Flash
+    Architecture modulaire + Performance optimale
+    """
+    
+    def __init__(self):
+        """Initialise le système RAG avec tous ses composants"""
+        logger.info("🚀 Initialisation du système RAG avec Gemini...")
+        
+        # Configuration de base
+        self.chunk_size = 1500
+        self.chunk_overlap = 300
+        self.top_k = 5  # Nombre de documents à récupérer
+        
+        # Initialiser les composants
+        self._init_document_loader()
+        self._init_vector_store()
+        self._init_llm()
+        
+        logger.info("✅ Système RAG initialisé avec succès!")
+    
+    def _init_document_loader(self):
+        """Initialise le chargeur de documents"""
+        try:
+            from src.data_processing.document_loader import DocumentLoader
+            self.document_loader = DocumentLoader()
+            logger.info("✅ DocumentLoader initialisé")
+        except Exception as e:
+            logger.error(f"❌ Erreur DocumentLoader: {e}")
+            self.document_loader = None
+    
+    def _init_vector_store(self):
+        """Initialise la base vectorielle ChromaDB"""
+        try:
+            from src.vector_store.vector_db import VectorDB
+            self.vector_db = VectorDB()
+            logger.info("✅ VectorDB initialisée")
+        except Exception as e:
+            logger.error(f"❌ Erreur VectorDB: {e}")
+            self.vector_db = None
+    
+    def _init_llm(self):
+        """Initialise Gemini 2.5 Flash"""
+        self.llm = None
+        self.llm_available = False
+        
+        try:
+            from src.generation.llm_model import GeminiLLM
+            self.llm = GeminiLLM()
+            
+            # Tester la connexion
+            test = self.llm.test_connection()
+            if test['status'] == 'ok':
+                self.llm_available = True
+                logger.info(f"✅ Gemini initialisé : {test.get('model', 'gemini-2.5-flash')}")
+            else:
+                logger.warning(f"⚠️ Gemini : {test.get('message', 'Test échoué')}")
+                
+        except Exception as e:
+            logger.error(f"❌ Gemini non disponible: {e}")
+            logger.info("💡 Vérifiez votre GOOGLE_API_KEY dans .env")
+    
+    def index_documents(self, force_reindex: bool = False) -> bool:
+        """
+        Indexe les documents du dossier documents/
+        
+        Args:
+            force_reindex: Si True, réindexe même si la collection existe
+            
+        Returns:
+            True si succès, False sinon
+        """
+        logger.info("\n" + "="*60)
+        logger.info("📚 INDEXATION DES DOCUMENTS")
+        logger.info("="*60)
+        
+        # Vérifications des composants
+        if not self.document_loader:
+            logger.error("❌ DocumentLoader non disponible")
+            return False
+        
+        if not self.vector_db:
+            logger.error("❌ VectorDB non disponible")
+            return False
+        
+        # Vérifier si collection existe déjà
+        if not force_reindex:
+            stats = self.vector_db.get_stats()
+            if stats.get('total_documents', 0) > 0:
+                logger.info(f"ℹ️  Collection existante avec {stats['total_documents']} documents")
+                logger.info("💡 Utilisez force_reindex=True pour réindexer")
+                return True
+        
+        try:
+            # 1. Charger les documents
+            logger.info("📄 Chargement des documents...")
+            documents = self.document_loader.load_documents()
+            
+            if not documents:
+                logger.warning("⚠️  Aucun document trouvé dans documents/")
+                logger.info("💡 Ajoutez des fichiers PDF, DOCX ou TXT dans documents/")
+                return False
+            
+            logger.info(f"✅ {len(documents)} documents chargés")
+            
+            # 2. Découper en chunks avec TextSplitter
+            logger.info("✂️  Découpage en chunks...")
+            from src.data_processing.text_splitter import TextSplitter
+            
+            splitter = TextSplitter(
+                chunk_size=self.chunk_size,
+                chunk_overlap=self.chunk_overlap
+            )
+            
+            all_chunks = []
+            for doc in documents:
+                try:
+                    chunks = splitter.split_document(doc)
+                    all_chunks.extend(chunks)
+                    source = doc.get('metadata', {}).get('source', 'Document')
+                    logger.info(f"   📖 {source}: {len(chunks)} chunks")
+                except Exception as e:
+                    logger.warning(f"   ⚠️  Erreur découpage: {e}")
+                    continue
+            
+            logger.info(f"✅ {len(all_chunks)} chunks créés au total")
+            
+            if not all_chunks:
+                logger.error("❌ Aucun chunk créé")
+                return False
+            
+            # 3. Ajouter à la base vectorielle
+            logger.info("💾 Ajout à la base vectorielle...")
+            success = self.vector_db.add_documents(all_chunks)
+            
+            if success:
+                stats = self.vector_db.get_stats()
+                logger.info(f"✅ Indexation réussie! {stats.get('total_documents', 0)} documents dans la base")
+                return True
+            else:
+                logger.error("❌ Échec de l'indexation")
+                return False
+                
+        except Exception as e:
+            logger.error(f"❌ Erreur lors de l'indexation: {e}")
+            return False
+    
+    def query(self, question: str) -> Dict[str, Any]:
+        """
+        Exécute une requête RAG complète
+        
+        Args:
+            question: Question de l'utilisateur
+            
+        Returns:
+            Dict avec réponse, sources, stats
+        """
+        start_time = time.time()
+        
+        logger.info(f"\n🔍 Question: {question}")
+        
+        # Validations
+        if not question or not question.strip():
+            return self._error_response(question, "Question vide")
+        
+        if not self.vector_db:
+            return self._error_response(question, "Base vectorielle non disponible")
+        
+        try:
+            # 1. Recherche de documents pertinents
+            logger.info("📖 Recherche de documents...")
+            search_start = time.time()
+            
+            retrieved_docs = self.vector_db.search(question, k=self.top_k)
+            search_time = time.time() - search_start
+            
+            if not retrieved_docs:
+                logger.warning("⚠️  Aucun document pertinent trouvé")
+                return {
+                    'question': question,
+                    'answer': "Je n'ai trouvé aucune information pertinente dans les documents.",
+                    'sources': [],
+                    'model_used': self._get_model_name(),
+                    'confidence': 0.0,
+                    'stats': {
+                        'search_time': search_time,
+                        'generation_time': 0,
+                        'total_time': time.time() - start_time,
+                        'chunks_found': 0
+                    }
+                }
+            
+            logger.info(f"✅ {len(retrieved_docs)} documents trouvés en {search_time:.2f}s")
+            
+            # 2. Calculer la confiance
+            confidence = self._calculate_confidence(retrieved_docs)
+            
+            # Si confiance trop basse
+            if confidence < 0.3:
+                logger.warning(f"⚠️  Confiance trop basse: {confidence:.2f}")
+                return {
+                    'question': question,
+                    'answer': "Je n'ai pas assez d'informations fiables pour répondre à cette question.",
+                    'sources': retrieved_docs,
+                    'model_used': self._get_model_name(),
+                    'confidence': confidence,
+                    'stats': {
+                        'search_time': search_time,
+                        'generation_time': 0,
+                        'total_time': time.time() - start_time,
+                        'chunks_found': len(retrieved_docs)
+                    }
+                }
+            
+            # 3. Génération de la réponse avec Gemini
+            if not self.llm_available:
+                return self._fallback_response(question, retrieved_docs, search_time, start_time)
+            
+            logger.info("🤖 Génération avec Gemini...")
+            gen_start = time.time()
+            
+            # Créer le prompt optimisé
+            prompt = self._create_prompt(question, retrieved_docs)
+            
+            # Générer avec Gemini
+            answer = self.llm.generate(prompt)
+            gen_time = time.time() - gen_start
+            
+            # Nettoyer la réponse
+            answer = self._clean_answer(answer)
+            
+            logger.info(f"✅ Réponse générée en {gen_time:.2f}s")
+            
+            return {
+                'question': question,
+                'answer': answer,
+                'sources': retrieved_docs,
+                'model_used': self._get_model_name(),
+                'confidence': confidence,
+                'stats': {
+                    'search_time': search_time,
+                    'generation_time': gen_time,
+                    'total_time': time.time() - start_time,
+                    'chunks_found': len(retrieved_docs)
+                }
+            }
+            
+        except Exception as e:
+            logger.error(f"❌ Erreur lors de la requête: {e}")
+            return self._error_response(question, str(e), time.time() - start_time)
+    
+    def _create_prompt(self, question: str, documents: List[Dict[str, Any]]) -> str:
+        """
+        Crée un prompt optimisé pour Gemini
+        
+        Args:
+            question: Question de l'utilisateur
+            documents: Documents récupérés
+            
+        Returns:
+            Prompt formaté
+        """
+        # Limiter à 3 documents max
+        documents = documents[:5]
+        
+        # Formater le contexte
+        context_parts = []
+        for i, doc in enumerate(documents, 1):
+            source = doc.get('metadata', {}).get('source', 'Document inconnu')
+            content = doc.get('content', '')
+            
+            # Limiter contenu pour économiser tokens
+            if len(content) > 1000:
+                content = content[:1000] + "..."
+            
+            context_parts.append(f"[Document {i} - {source}]\n{content}")
+        
+        context = "\n\n".join(context_parts)
+        
+        # Prompt optimisé pour Gemini
+        prompt = f"""Tu es un assistant RH professionnel pour l'entreprise. Réponds UNIQUEMENT selon les documents fournis.
+
+DOCUMENTS DE RÉFÉRENCE:
+{context}
+
+INSTRUCTIONS:
+1. Utilise EXCLUSIVEMENT les informations des documents ci-dessus
+2. Si l'information n'est pas dans les documents, dis: "Cette information n'est pas disponible dans les documents."
+3. Réponds en français de manière professionnelle et concise
+4. Ne recopie pas les documents, reformule naturellement
+5. Réponds en 2-4 phrases maximum
+
+QUESTION:
+{question}
+
+RÉPONSE:"""
+        
+        return prompt
+    
+    def _calculate_confidence(self, documents: List[Dict[str, Any]]) -> float:
+        """
+        Calcule le score de confiance basé sur les distances
+        
+        Args:
+            documents: Documents avec scores/distances
+            
+        Returns:
+            Score de confiance entre 0 et 1
+        """
+        if not documents:
+            return 0.0
+        
+        # Convertir distances en similarités
+        scores = []
+        for doc in documents:
+            distance = doc.get('distance', 1.0)
+            # Distance → Similarité (0-1)
+            similarity = max(0, min(1, 1 - distance / 2))
+            scores.append(similarity)
+        
+        # Moyenne pondérée (plus de poids sur premiers résultats)
+        weights = [1.0, 0.7, 0.5, 0.3, 0.2][:len(scores)]
+        weighted_sum = sum(s * w for s, w in zip(scores, weights))
+        confidence = weighted_sum / sum(weights)
+        
+        return round(confidence, 3)
+    
+    def _clean_answer(self, answer: str) -> str:
+        """Nettoie et formate la réponse de Gemini"""
+        if not answer:
+            return "Je n'ai pas pu générer une réponse valide."
+        
+        # Nettoyer espaces
+        answer = " ".join(answer.split())
+        
+        # Limiter longueur si nécessaire
+        if len(answer) > 500:
+            for i in range(450, 500):
+                if i < len(answer) and answer[i] in ['.', '!', '?']:
+                    answer = answer[:i+1]
+                    break
+            else:
+                answer = answer[:497] + "..."
+        
+        # Capitaliser première lettre
+        if answer:
+            answer = answer[0].upper() + answer[1:]
+        
+        return answer.strip()
+    
+    def _get_model_name(self) -> str:
+        """Retourne le nom du modèle utilisé"""
+        if not self.llm_available:
+            return "N/A"
+        return os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    
+    def _error_response(self, question: str, error: str, total_time: float = 0) -> Dict[str, Any]:
+        """Génère une réponse d'erreur"""
+        return {
+            'question': question,
+            'answer': f"Erreur: {error}",
+            'sources': [],
+            'model_used': self._get_model_name(),
+            'confidence': 0.0,
+            'stats': {
+                'search_time': 0,
+                'generation_time': 0,
+                'total_time': total_time,
+                'chunks_found': 0
+            }
+        }
+    
+    def _fallback_response(self, question: str, docs: List[Dict], 
+                          search_time: float, start_time: float) -> Dict[str, Any]:
+        """Réponse de secours si Gemini non disponible"""
+        sources_info = "\n\n".join([
+            f"**{doc.get('metadata', {}).get('source', 'Document')}**\n"
+            f"{doc.get('content', '')[:200]}..."
+            for doc in docs[:2]
+        ])
+        
+        return {
+            'question': question,
+            'answer': f"Documents pertinents trouvés:\n\n{sources_info}\n\n*Note: Gemini non disponible. Configurez GOOGLE_API_KEY dans .env*",
+            'sources': docs,
+            'model_used': "N/A",
+            'confidence': self._calculate_confidence(docs),
+            'stats': {
+                'search_time': search_time,
+                'generation_time': 0,
+                'total_time': time.time() - start_time,
+                'chunks_found': len(docs)
+            }
+        }
+    
+    def get_system_info(self) -> Dict[str, Any]:
+        """
+        Récupère les informations du système
+        
+        Returns:
+            Dict avec infos système
+        """
+        try:
+            info = {
+                'llm_provider': 'Gemini',
+                'llm_model': self._get_model_name(),
+                'llm_available': self.llm_available,
+                'embedding_model': 'all-MiniLM-L6-v2',
+                'chunk_size': self.chunk_size,
+                'chunk_overlap': self.chunk_overlap,
+                'top_k': self.top_k
+            }
+            
+            # Stats vectorDB
+            if self.vector_db:
+                stats = self.vector_db.get_stats()
+                info.update({
+                    'total_documents': stats.get('total_documents', 0),
+                    'sources': stats.get('sources', [])
+                })
+            else:
+                info.update({
+                    'total_documents': 0,
+                    'sources': []
+                })
+            
+            return info
+            
+        except Exception as e:
+            logger.error(f"Erreur get_system_info: {e}")
+            return {
+                'error': str(e),
+                'llm_available': self.llm_available
+            }
+    
+    def test_system(self) -> Dict[str, Any]:
+        """
+        Teste tous les composants du système
+        
+        Returns:
+            Résultats des tests
+        """
+        logger.info("\n" + "="*60)
+        logger.info("🧪 TEST COMPLET DU SYSTÈME RAG")
+        logger.info("="*60)
+        
+        results = {
+            'document_loader': '❌',
+            'vector_db': '❌',
+            'gemini': '❌',
+            'chunks_in_db': 0
+        }
+        
+        # Test DocumentLoader
+        if self.document_loader:
+            try:
+                docs = self.document_loader.load_documents()
+                results['document_loader'] = f'✅ ({len(docs)} docs)'
+            except Exception as e:
+                results['document_loader'] = f'❌ ({str(e)[:50]})'
+        
+        # Test VectorDB
+        if self.vector_db:
+            try:
+                stats = self.vector_db.get_stats()
+                count = stats.get('total_documents', 0)
+                results['chunks_in_db'] = count
+                results['vector_db'] = f'✅ ({count} chunks)'
+            except Exception as e:
+                results['vector_db'] = f'❌ ({str(e)[:50]})'
+        
+        # Test Gemini
+        if self.llm_available and self.llm:
+            try:
+                test = self.llm.test_connection()
+                if test['status'] == 'ok':
+                    results['gemini'] = f'✅ ({test.get("model", "OK")})'
+                else:
+                    results['gemini'] = f'⚠️  ({test.get("message", "Erreur")})'
+            except Exception as e:
+                results['gemini'] = f'❌ ({str(e)[:50]})'
+        
+        # Affichage
+        logger.info("\n📊 RÉSULTATS:")
+        for key, value in results.items():
+            logger.info(f"  {key:20} : {value}")
+        
+        logger.info("="*60)
+        
+        return results
